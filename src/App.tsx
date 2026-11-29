@@ -84,6 +84,7 @@ function Shell() {
   const [ask, setAsk] = useState<Ask | null>(null);
   const [toast, setToast] = useState('');
   const who = useWho();
+  const [navMore, setNavMore] = useState(false);   // phone: the "More" sheet above the bottom bar
   const guest = who.role === 'viewer';   // watching with the shared code: no settings, servers or downloads
   const [prog, setProg] = useState<Record<string, Prog>>({});
   const [panel, setPanel] = useState<null | 'settings' | 'servers' | 'downloads' | 'storage' | 'tidy'>(null);
@@ -505,7 +506,7 @@ function Shell() {
           <div className="sidebar-group">
             <span className="sidebar-group-label">Browse</span>
             {([['home', 'Home', 'home'], ['discover', 'Discover', 'bolt'], ['library', 'Library', 'film']] as const).map(([id, label, ic]) => (
-              <button key={id} className={view === id ? 'sidebar-link on' : 'sidebar-link'} onClick={() => setView(id)} title={label} aria-current={view === id ? 'page' : undefined}>
+              <button key={id} data-nav={id} className={view === id ? 'sidebar-link on' : 'sidebar-link'} onClick={() => { setNavMore(false); setView(id); }} title={label} aria-current={view === id ? 'page' : undefined}>
                 <Icon n={ic} s={18} />
                 <span className="sidebar-label">{label}</span>
               </button>
@@ -514,7 +515,7 @@ function Shell() {
           <div className="sidebar-group">
             <span className="sidebar-group-label">Your Stuff</span>
             {([['playlists', 'Playlists', 'list'], ['collections', 'Collections', 'folder'], ['insights', 'Insights', 'gauge']] as const).map(([id, label, ic]) => (
-              <button key={id} className={view === id ? 'sidebar-link on' : 'sidebar-link'} onClick={() => setView(id)} title={label} aria-current={view === id ? 'page' : undefined}>
+              <button key={id} data-nav={id} className={(view === id ? 'sidebar-link on' : 'sidebar-link') + (id === 'playlists' ? '' : ' nav-extra')} onClick={() => { setNavMore(false); setView(id); }} title={label} aria-current={view === id ? 'page' : undefined}>
                 <Icon n={ic} s={18} />
                 <span className="sidebar-label">{label}</span>
               </button>
@@ -537,27 +538,32 @@ function Shell() {
           )}
           {!guest && (
             <>
-          <button className="sidebar-link" onClick={() => setPanel('servers')} title="Servers">
+          <button className="sidebar-link nav-extra" onClick={() => setPanel('servers')} title="Servers">
             <Icon n="server" s={18} />
             <span className="sidebar-label">Servers</span>
           </button>
-          <button className="sidebar-link" onClick={() => setPanel('downloads')} title="Downloads" aria-label="Downloads">
+          <button className="sidebar-link nav-extra" onClick={() => setPanel('downloads')} title="Downloads" aria-label="Downloads">
             <Icon n="down" s={18} />
             <span className="sidebar-label">Downloads</span>
             {queueInfo.active + queueInfo.waiting > 0 && <em className="sidebar-badge">{queueInfo.active + queueInfo.waiting}</em>}
           </button>
-          <button className="sidebar-link" onClick={() => setPanel('settings')} title="Settings" aria-label="Settings">
+          <button className="sidebar-link nav-extra" onClick={() => setPanel('settings')} title="Settings" aria-label="Settings">
             <Icon n="sliders" s={18} />
             <span className="sidebar-label">Settings</span>
           </button>
             </>
           )}
           {who.access && (
-            <button className="sidebar-link" onClick={() => { if (confirm('Sign out on this device?')) signOut(); }} title="Sign out" aria-label="Sign out">
+            <button className="sidebar-link nav-extra" onClick={() => { if (confirm('Sign out on this device?')) signOut(); }} title="Sign out" aria-label="Sign out">
               <Icon n="close" s={18} />
               <span className="sidebar-label">Sign out</span>
             </button>
           )}
+
+          <button className={navMore || view === 'collections' || view === 'insights' ? 'sidebar-link sidebar-morebtn on' : 'sidebar-link sidebar-morebtn'} onClick={() => setNavMore((x) => !x)} aria-expanded={navMore} aria-label="More">
+            <Icon n="more" s={18} />
+            <span className="sidebar-label">More</span>
+          </button>
 
           {!guest && <div className="sidebar-data">
             <NetMini onClick={() => setDataOpen((x) => !x)} />
@@ -574,6 +580,18 @@ function Shell() {
           </div>}
         </div>
       </aside>
+
+      {/* Phone: everything that does not fit in the bottom bar */}
+      <div className={navMore ? 'navsheet on' : 'navsheet'} onClick={() => setNavMore(false)} aria-hidden={!navMore}>
+        <div className="navsheet-box" role="menu" onClick={(e) => e.stopPropagation()}>
+          <button role="menuitem" onClick={() => { setNavMore(false); setView('collections'); }}><Icon n="folder" s={22} /><span>Collections</span></button>
+          <button role="menuitem" onClick={() => { setNavMore(false); setView('insights'); }}><Icon n="gauge" s={22} /><span>Insights</span></button>
+          {!guest && <button role="menuitem" onClick={() => { setNavMore(false); setPanel('downloads'); }}><Icon n="down" s={22} /><span>Downloads</span>{queueInfo.active + queueInfo.waiting > 0 && <em className="navsheet-badge">{queueInfo.active + queueInfo.waiting}</em>}</button>}
+          {!guest && <button role="menuitem" onClick={() => { setNavMore(false); setPanel('servers'); }}><Icon n="server" s={22} /><span>Servers</span></button>}
+          {!guest && <button role="menuitem" onClick={() => { setNavMore(false); setPanel('settings'); }}><Icon n="sliders" s={22} /><span>Settings</span></button>}
+          {who.access && <button role="menuitem" onClick={() => { setNavMore(false); if (confirm('Sign out on this device?')) signOut(); }}><Icon n="close" s={22} /><span>Sign out</span></button>}
+        </div>
+      </div>
 
       <main className="main" style={{ ['--pw' as string]: `${s.density}px` }}>
         {saver > s.saver && <p className="note">Data Saver switched to Low because you used most of this month’s data budget.</p>}

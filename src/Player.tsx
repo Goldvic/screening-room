@@ -524,6 +524,18 @@ export default function Player(p: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Keep subtitles clear of the controls: whatever height the controls have on this screen, the subtitles sit just above them.
+  useEffect(() => {
+    const el = box.current?.querySelector('.hud.bottom') as HTMLElement | null;
+    if (!el) return;
+    const set = () => box.current?.style.setProperty('--ctl-h', `${el.offsetHeight}px`);
+    set();
+    if (!('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // ----- screen recording (the recorder itself lives in the desktop app) -----
   const [rec, setRec] = useState<RecState>({ state: 'idle', ms: 0 });
   const autoTried = useRef(false);

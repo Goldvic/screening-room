@@ -1,0 +1,69 @@
+/* Phones and other small or touch screens.
+   Loaded last so it can adjust any page. Nothing here changes how Cinema looks on a laptop. */
+
+.sidebar-morebtn, .navsheet { display: none; }
+
+/* ---------- 1. Surfaces that rely on a blur must still be readable when the phone does not draw the blur ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  :root { --glass: var(--panel); }
+  .lib-bar { background: var(--ink); backdrop-filter: none; }
+  .theatre .menu.de-panel { background: var(--panel); backdrop-filter: none; }
+  .castbox, .ptoast, .nextcard, .stats, .suggest, .floatbar, .amenu, .seldock, .dl-tray-item, .lib-sort-menu, .lib-menu { backdrop-filter: none; }
+}
+
+/* ---------- 2. The bottom bar: one tidy row, the rest under "More" ---------- */
+@media (max-width: 699px) {
+  .sidebar { flex-wrap: nowrap; overflow: visible; padding: 0 var(--sp-1) env(safe-area-inset-bottom, 0px); background: var(--panel); }
+  .sidebar-group { display: contents; }
+  .nav-extra { display: none !important; }
+  .sidebar-link { flex: 1 1 0; min-width: 0; height: 58px; }
+  .sidebar-link .sidebar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-link[data-nav='home'] { order: 1; }
+  .sidebar-link[data-nav='library'] { order: 2; }
+  .sidebar-link[data-nav='playlists'] { order: 3; }
+  .sidebar-link[data-nav='discover'] { order: 4; }
+  .sidebar-morebtn { display: flex; order: 9; }
+  .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+  .navsheet { display: block; position: fixed; inset: 0; z-index: 90; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--t-med); }
+  .navsheet.on { opacity: 1; pointer-events: auto; }
+  .navsheet-box { position: absolute; left: 10px; right: 10px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-3); transform: translateY(12px); transition: transform var(--t-med) var(--ease); }
+  .navsheet.on .navsheet-box { transform: none; }
+  .navsheet-box button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 4px 12px; border: 0; border-radius: 16px; background: transparent; color: var(--text); font: 600 var(--fs-xs) var(--sans); cursor: pointer; }
+  .navsheet-box button:active { background: var(--raise); }
+  .navsheet-badge { position: absolute; top: 6px; right: 22%; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--lamp); color: var(--on-lamp); font: 700 11px/18px var(--sans); font-style: normal; text-align: center; }
+}
+
+/* ---------- 3. Player on a phone ---------- */
+
+/* Subtitles sit just above whatever height the controls have on this screen (the player measures it). */
+.cues.lift { bottom: max(130px, calc(var(--ctl-h, 0px) - 84px)); }
+
+/* Upright phone: the settings menu is a sheet from the bottom, so the picture stays visible above it. */
+@keyframes menu-up { from { opacity: 0; transform: translateY(26px); } }
+@media (max-width: 560px) and (orientation: portrait) {
+  .theatre .menu.de-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 74%; border-radius: 22px 22px 0 0; animation: menu-up var(--t-med) var(--ease); }
+  .menu.de-panel .menu-h { padding: 14px 56px 6px 18px; }
+  .menu-h strong { font-size: var(--fs-xl); }
+  .menu-h .cbtn.sm { top: 10px; right: 12px; }
+  .menu-body { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+/* Phone on its side: a narrow panel on the right, the picture stays on the left. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .theatre .menu.de-panel { top: 6px; bottom: 6px; right: 6px; left: auto; width: min(380px, 52%); border-radius: 18px; }
+  .menu.de-panel .menu-h { padding: 12px 52px 4px 16px; }
+  .menu-h strong { font-size: var(--fs-lg); }
+  .menu-h .cbtn.sm { top: 8px; right: 10px; width: 30px; height: 30px; }
+  .hud.bottom { padding-top: 56px; padding-bottom: 12px; }
+  .hud.top { padding-top: 10px; padding-bottom: 36px; }
+}
+/* Many tabs on a narrow screen: they scroll sideways, and the soft edge shows there is more. */
+@media (max-width: 560px) {
+  .menu-tabs { gap: 16px; padding: 0 16px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+}
+
+/* ---------- 4. Library on a phone ---------- */
+@media (max-width: 699px) {
+  /* the heart / save / more buttons sit in the corner of a tile, not across the middle of the picture */
+  .p-act { top: 6px; right: 6px; left: auto; bottom: auto; transform: none; }
+}
